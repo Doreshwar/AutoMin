@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoMin — Interactive DFA Minimization Simulator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <div>
+        <h1>AutoMin</h1>
+        <p class="subtitle">Interactive DFA Minimization Simulator (Partition Refinement)</p>
+      </div>
+      <div class="preset-bar">
+        <label for="preset-select">Preset:</label>
+        <select id="preset-select">
+          <option value="m1_example">Milestone 1 Example (B ≡ C)</option>
+          <option value="unreachable">Unreachable States + Merge</option>
+          <option value="multi_step">Multi-Iteration Refinement (5 States)</option>
+          <option value="already_minimal">Already Minimal (Ends with 01)</option>
+          <option value="all_final">Edge Case: All States Final (F = Q)</option>
+          <option value="empty_final">Edge Case: No Final States (F = ∅)</option>
+        </select>
+        <button type="button" id="btn-reset" class="btn btn-secondary">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. DFA Input & Transition Table -->
+    <section class="card" id="input-section">
+      <h2>1. DFA Definition &amp; Transition Table</h2>
+      <p class="hint">
+        Enter a complete DFA <code>M = (Q, Σ, δ, q₀, F)</code>. Alphabet symbols must be single characters (e.g. <code>0, 1</code>). Missing transitions are rejected.
+      </p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="input-states">States (Q)</label>
+          <input id="input-states" type="text" placeholder="e.g. A, B, C, D" />
+        </div>
+        <div class="field">
+          <label for="input-alphabet">Alphabet (Σ)</label>
+          <input id="input-alphabet" type="text" placeholder="e.g. 0, 1" />
+        </div>
+        <div class="field">
+          <label for="input-initial">Initial State (q₀)</label>
+          <input id="input-initial" type="text" placeholder="e.g. A" />
+        </div>
+        <div class="field">
+          <label for="input-finals">Final States (F)</label>
+          <input id="input-finals" type="text" placeholder="e.g. D (leave blank for ∅)" />
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" id="btn-build-table" class="btn btn-secondary">Update Transition Table</button>
+        <button type="button" id="btn-minimize" class="btn btn-primary">Minimize DFA</button>
+      </div>
+
+      <div id="error-box" class="alert alert-error hidden" role="alert"></div>
+
+      <div class="table-wrap">
+        <table id="input-transition-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Results Area -->
+    <div id="results-area" class="hidden">
+      <!-- 2. Summary Metrics -->
+      <section class="stats-grid" aria-label="Minimization Summary">
+        <div class="stat-card">
+          <span class="stat-label">Original States |Q|</span>
+          <strong class="stat-value" id="stat-orig">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Reachable States</span>
+          <strong class="stat-value" id="stat-reach">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Minimized States |Q′|</span>
+          <strong class="stat-value" id="stat-min">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">State Reduction</span>
+          <strong class="stat-value" id="stat-reduction">0%</strong>
+        </div>
+      </section>
+
+      <div id="reachability-banner" class="alert alert-info"></div>
+
+      <!-- 3. Step-by-Step Partition Refinement -->
+      <section class="card" id="steps-section">
+        <div class="section-head">
+          <h2>2. Partition Refinement Steps</h2>
+          <div class="step-controls">
+            <button type="button" id="btn-prev-step" class="btn btn-secondary">Previous Step</button>
+            <span id="step-indicator" class="step-badge">Step 1 / 1</span>
+            <button type="button" id="btn-next-step" class="btn btn-secondary">Next Step</button>
+            <button type="button" id="btn-all-steps" class="btn btn-secondary">Show All Steps</button>
+          </div>
+        </div>
+        <div id="steps-container"></div>
+      </section>
+
+      <!-- 4. Original vs Minimized DFA Diagrams & Tables -->
+      <section class="two-col">
+        <div class="card">
+          <h2>3. Original DFA (M)</h2>
+          <p class="meta-line" id="orig-tuple"></p>
+          <div id="orig-svg" class="svg-box"></div>
+          <div class="table-wrap">
+            <table id="orig-table"></table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>4. Minimized DFA (M′)</h2>
+          <p class="meta-line" id="min-tuple"></p>
+          <div id="min-svg" class="svg-box"></div>
+          <div class="table-wrap">
+            <table id="min-table"></table>
+          </div>
+          <div id="equiv-classes-box" class="equiv-box"></div>
+        </div>
+      </section>
+
+      <!-- 5. String Testing & Equivalence Verification -->
+      <section class="card" id="string-section">
+        <h2>5. String Acceptance &amp; Equivalence Testing</h2>
+        <p class="hint">
+          Test any string <code>w ∈ Σ*</code> on both <code>M</code> and <code>M′</code>. Leave the input blank to test the empty string <code>ε</code>.
+        </p>
+
+        <div class="test-input-row">
+          <input id="input-test-string" type="text" placeholder="Enter string (leave blank for ε)" />
+          <button type="button" id="btn-test-string" class="btn btn-primary">Simulate String</button>
+          <button type="button" id="btn-test-epsilon" class="btn btn-secondary">Test ε (Empty)</button>
+        </div>
+
+        <div id="string-error" class="alert alert-error hidden" role="alert"></div>
+        <div id="string-results" class="hidden">
+          <div class="two-col">
+            <div class="trace-box">
+              <h3>Original DFA (M) Trace</h3>
+              <p id="trace-orig-path" class="trace-path"></p>
+              <p id="trace-orig-status" class="trace-status"></p>
+            </div>
+            <div class="trace-box">
+              <h3>Minimized DFA (M′) Trace</h3>
+              <p id="trace-min-path" class="trace-path"></p>
+              <p id="trace-min-status" class="trace-status"></p>
+            </div>
+          </div>
+          <div id="trace-agreement" class="alert"></div>
+        </div>
+
+        <div id="auto-equiv-summary" class="equiv-summary"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="dfa.js"></script>
+  <script src="svg.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

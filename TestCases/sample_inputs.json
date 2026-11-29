@@ -1,0 +1,51 @@
+{
+  "milestone1_example": {
+    "description": "Milestone 1 solved example where states B and C are equivalent",
+    "states": ["A", "B", "C", "D"],
+    "alphabet": ["0", "1"],
+    "initialState": "A",
+    "finalStates": ["D"],
+    "transitions": {
+      "A": { "0": "B", "1": "C" },
+      "B": { "0": "D", "1": "A" },
+      "C": { "0": "D", "1": "A" },
+      "D": { "0": "D", "1": "A" }
+    },
+    "expectedMinimizedStates": 3,
+    "sampleAcceptedStrings": ["00", "10", "0100"],
+    "sampleRejectedStrings": ["", "0", "110", "101"]
+  },
+  "unreachable_states_example": {
+    "description": "Contains unreachable states U1 and U2 (U2 is accepting) removed before partitioning",
+    "states": ["A", "B", "C", "U1", "U2"],
+    "alphabet": ["0", "1"],
+    "initialState": "A",
+    "finalStates": ["C", "U2"],
+    "transitions": {
+      "A": { "0": "B", "1": "A" },
+      "B": { "0": "C", "1": "A" },
+      "C": { "0": "C", "1": "C" },
+      "U1": { "0": "U2", "1": "U1" },
+      "U2": { "0": "U2", "1": "U2" }
+    },
+    "expectedReachableStates": ["A", "B", "C"],
+    "expectedUnreachableStates": ["U1", "U2"],
+    "expectedMinimizedStates": 3
+  },
+  "multi_round_refinement_example": {
+    "description": "All 5 states reachable; requires 2 refinement splits plus fixed-point pass",
+    "states": ["A", "B", "C", "D", "E"],
+    "alphabet": ["0", "1"],
+    "initialState": "B",
+    "finalStates": ["E"],
+    "transitions": {
+      "A": { "0": "A", "1": "A" },
+      "B": { "0": "D", "1": "A" },
+      "C": { "0": "E", "1": "D" },
+      "D": { "0": "E", "1": "C" },
+      "E": { "0": "E", "1": "E" }
+    },
+    "expectedMinimizedStates": 4,
+    "expectedMergedClass": ["C", "D"]
+  }
+}
